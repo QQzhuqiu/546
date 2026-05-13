@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SBTi 快速自测</title>
+    <style>
+      :root {
+        --bg0: #07110f;
+        --bg1: #0b1b17;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel2: rgba(255, 255, 255, 0.08);
+        --stroke: rgba(255, 255, 255, 0.12);
+        --stroke2: rgba(255, 255, 255, 0.18);
+        --text0: rgba(255, 255, 255, 0.92);
+        --text1: rgba(255, 255, 255, 0.72);
+        --text2: rgba(255, 255, 255, 0.58);
+        --accent: #31f2cc;
+        --accent2: #0bd1ff;
+        --warn: #ffc857;
+        --bad: #ff5a7a;
+        --ok: #2ef2a5;
+        --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text0);
+        font-family: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, Segoe UI, Roboto,
+          sans-serif;
+        background:
+          radial-gradient(1200px 700px at 18% 12%, rgba(49, 242, 204, 0.18), transparent 55%),
+          radial-gradient(900px 600px at 86% 22%, rgba(11, 209, 255, 0.14), transparent 52%),
+          radial-gradient(1100px 800px at 60% 95%, rgba(255, 90, 122, 0.08), transparent 55%),
+          linear-gradient(180deg, var(--bg0), var(--bg1));
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 18px 44px;
+      }
+
+      header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: end;
+        padding: 18px 18px 10px;
+        border: 1px solid var(--stroke);
+        border-radius: var(--radius);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.03));
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+
+      .title {
+        display: grid;
+        gap: 8px;
+      }
+
+      .title h1 {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "Noto Serif SC", ui-serif, serif;
+        letter-spacing: 0.2px;
+        font-size: 28px;
+        line-height: 1.2;
+      }
+
+      .sub {
+        margin: 0;
+        color: var(--text1);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .metaRow {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .chip {
+        border: 1px solid var(--stroke);
+        background: rgba(0, 0, 0, 0.18);
+        padding: 8px 10px;
+        border-radius: 999px;
+        color: var(--text1);
+        font-size: 12px;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px rgba(49, 242, 204, 0.18);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid var(--stroke);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text0);
+        cursor: pointer;
+        font-weight: 650;
+        letter-spacing: 0.15px;
+        transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        border-color: var(--stroke2);
+        background: rgba(255, 255, 255, 0.09);
+      }
+
+      button:active {
+        transform: translateY(0px);
+      }
+
+      button.primary {
+        border-color: rgba(49, 242, 204, 0.35);
+        background: linear-gradient(180deg, rgba(49, 242, 204, 0.22), rgba(49, 242, 204, 0.12));
+      }
+
+      button.danger {
+        border-color: rgba(255, 90, 122, 0.42);
+        background: linear-gradient(180deg, rgba(255, 90, 122, 0.2), rgba(255, 90, 122, 0.08));
+      }
+
+      main {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+      }
+
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+
+      .cardHead {
+        padding: 16px 18px 12px;
+        border-bottom: 1px solid var(--stroke);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .cardHead h2 {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--text1);
+      }
+
+      .smallHint {
+        color: var(--text2);
+        font-size: 12px;
+      }
+
+      .cardBody {
+        padding: 16px 18px 18px;
+      }
+
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 700px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text1);
+      }
+
+      .req::after {
+        content: " *";
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--stroke);
+        background: rgba(0, 0, 0, 0.22);
+        color: var(--text0);
+        outline: none;
+        font-size: 14px;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+
+      textarea {
+        min-height: 86px;
+        resize: vertical;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(49, 242, 204, 0.5);
+        background: rgba(0, 0, 0, 0.28);
+      }
+
+      .fieldFoot {
+        color: var(--text2);
+        font-size: 11px;
+        line-height: 1.5;
+        margin-top: 6px;
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--stroke);
+        margin: 14px 0;
+      }
+
+      .status {
+        display: grid;
+        gap: 12px;
+      }
+
+      .statusTop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--stroke);
+        background: rgba(0, 0, 0, 0.18);
+        min-height: 38px;
+      }
+
+      .badge strong {
+        font-size: 13px;
+        letter-spacing: 0.2px;
+      }
+
+      .badge .subline {
+        color: var(--text2);
+        font-size: 11px;
+      }
+
+      .lamp {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.05);
+      }
+
+      .lamp.ok {
+        background: var(--ok);
+        box-shadow: 0 0 0 7px rgba(46, 242, 165, 0.12);
+      }
+
+      .lamp.warn {
+        background: var(--warn);
+        box-shadow: 0 0 0 7px rgba(255, 200, 87, 0.12);
+      }
+
+      .lamp.bad {
+        background: var(--bad);
+        box-shadow: 0 0 0 7px rgba(255, 90, 122, 0.12);
+      }
+
+      .kpis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .kpi {
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 16px;
+        padding: 12px 12px;
+        display: grid;
+        gap: 4px;
+      }
+
+      .kpi .k {
+        color: var(--text2);
+        font-size: 11px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+
+      .kpi .v {
+        font-size: 16px;
+        font-weight: 780;
+        letter-spacing: 0.2px;
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .item {
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: grid;
+        gap: 6px;
+      }
+
+      .itemHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .pill {
+        font-size: 11px;
+        padding: 6px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--stroke);
+        color: var(--text1);
+        background: rgba(0, 0, 0, 0.18);
+        letter-spacing: 0.2px;
+      }
+
+      .pill.bad {
+        border-color: rgba(255, 90, 122, 0.38);
+        color: rgba(255, 130, 160, 0.95);
+      }
+
+      .pill.warn {
+        border-color: rgba(255, 200, 87, 0.38);
+        color: rgba(255, 216, 120, 0.95);
+      }
+
+      .pill.info {
+        border-color: rgba(11, 209, 255, 0.3);
+        color: rgba(140, 235, 255, 0.95);
+      }
+
+      .itemTitle {
+        font-weight: 760;
+        font-size: 13px;
+      }
+
+      .itemDesc {
+        color: var(--text1);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .footRow {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="title">
+          <h1>SBTi 快速自测</h1>
+          <p class="sub">
+            这是一个简化版一致性自测工具，用于提前发现“目标年份、覆盖范围、减排力度”等常见缺口。结果不构成官方判定，仅用于内部讨论与快速迭代。
+          </p>
+        </div>
+        <div class="metaRow">
+          <span class="chip"><span class="dot"></span><span>离线可用 · 本地保存</span></span>
+          <div class="actions">
+            <button class="primary" id="btnSave">保存</button>
+            <button id="btnExport">下载结果</button>
+            <button id="btnCopy">复制摘要</button>
+            <button class="danger" id="btnReset">重置</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="card" aria-label="自测表单">
+          <div class="cardHead">
+            <h2>输入</h2>
+            <div class="smallHint">带 * 为必填；数值默认为 tCO₂e</div>
+          </div>
+          <div class="cardBody">
+            <div class="grid2">
+              <label>
+                <span class="req">企业名称</span>
+                <input id="companyName" placeholder="例如：某某制造有限公司" autocomplete="off" />
+              </label>
+              <label>
+                <span class="req">行业</span>
+                <select id="sector">
+                  <option value="">请选择</option>
+                  <option value="energy">能源/公用事业</option>
+                  <option value="manufacturing">制造业</option>
+                  <option value="tech">科技/互联网</option>
+                  <option value="finance">金融/保险</option>
+                  <option value="retail">零售/消费</option>
+                  <option value="other">其他</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid2">
+              <label>
+                <span class="req">基准年</span>
+                <input id="baseYear" type="number" min="1990" max="2100" placeholder="例如：2022" />
+                <div class="fieldFoot">用于计算目标周期与年均减排力度。</div>
+              </label>
+              <label>
+                <span class="req">目标年</span>
+                <input id="targetYear" type="number" min="1990" max="2100" placeholder="例如：2030" />
+                <div class="fieldFoot">常见“近期目标”窗口：从当前年份起 5–15 年。</div>
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid2">
+              <label>
+                <span class="req">目标类型</span>
+                <select id="targetType">
+                  <option value="">请选择</option>
+                  <option value="absolute">绝对量减排（推荐）</option>
+                  <option value="intensity">强度目标（需说明口径）</option>
+                </select>
+                <div class="fieldFoot">不同赛道与方法学差异很大，这里仅做基础提示。</div>
+              </label>
+              <label>
+                <span class="req">总减排幅度</span>
+                <input id="reductionPercent" type="number" min="0" max="100" step="0.1" placeholder="例如：42" />
+                <div class="fieldFoot">输入目标期末相对基准年的累计减排百分比（%）。</div>
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid2">
+              <label>
+                <span class="req">范围 1（基准年）</span>
+                <input id="scope1" type="number" min="0" step="0.01" placeholder="例如：12000" />
+              </label>
+              <label>
+                <span class="req">范围 2（基准年）</span>
+                <input id="scope2" type="number" min="0" step="0.01" placeholder="例如：8000" />
+              </label>
+            </div>
+            <div class="grid2" style="margin-top: 12px">
+              <label>
+                <span>范围 3（基准年，可选）</span>
+                <input id="scope3" type="number" min="0" step="0.01" placeholder="例如：35000" />
+                <div class="fieldFoot">若范围 3 占比较高，通常需要考虑设置范围 3 目标。</div>
+              </label>
+              <label>
+                <span>单位</span>
+                <select id="unit">
+                  <option value="tCO2e">tCO₂e</option>
+                  <option value="ktCO2e">ktCO₂e</option>
+                </select>
+                <div class="fieldFoot">单位仅影响展示，不自动换算；请保持输入一致。</div>
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <label>
+              <span>备注（可选）</span>
+              <textarea id="notes" placeholder="例如：边界、口径、范围 3 分类、已采用的电力方法等"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="card" aria-label="结果面板">
+          <div class="cardHead">
+            <h2>结果</h2>
+            <div class="smallHint mono" id="liveTimestamp">—</div>
+          </div>
+          <div class="cardBody">
+            <div class="status">
+              <div class="statusTop">
+                <div class="badge" id="statusBadge">
+                  <span class="lamp" id="statusLamp"></span>
+                  <div>
+                    <strong id="statusTitle">等待输入</strong>
+                    <div class="subline" id="statusSub">填写必填字段后将自动生成结论</div>
+                  </div>
+                </div>
+                <span class="chip" id="scoreChip"><span class="dot"></span><span>健康度：—</span></span>
+              </div>
+
+              <div class="kpis">
+                <div class="kpi">
+                  <div class="k">目标周期</div>
+                  <div class="v" id="kpiHorizon">—</div>
+                </div>
+                <div class="kpi">
+                  <div class="k">年均减排</div>
+                  <div class="v" id="kpiRate">—</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="smallHint">命中规则</div>
+                <div class="list" id="ruleList"></div>
+              </div>
+
+              <div>
+                <div class="smallHint">下一步建议</div>
+                <div class="list" id="adviceList"></div>
+              </div>
+
+              <div class="footRow">
+                <button class="primary" id="btnQuickFill">填入示例数据</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const VERSION = "v1.0";
+      const STORAGE_KEY = "sbtiAssessment:v1";
+
+      const el = {
+        companyName: document.getElementById("companyName"),
+        sector: document.getElementById("sector"),
+        baseYear: document.getElementById("baseYear"),
+        targetYear: document.getElementById("targetYear"),
+        targetType: document.getElementById("targetType"),
+        reductionPercent: document.getElementById("reductionPercent"),
+        scope1: document.getElementById("scope1"),
+        scope2: document.getElementById("scope2"),
+        scope3: document.getElementById("scope3"),
+        unit: document.getElementById("unit"),
+        notes: document.getElementById("notes"),
+        liveTimestamp: document.getElementById("liveTimestamp"),
+        statusLamp: document.getElementById("statusLamp"),
+        statusTitle: document.getElementById("statusTitle"),
+        statusSub: document.getElementById("statusSub"),
+        scoreChip: document.getElementById("scoreChip"),
+        kpiHorizon: document.getElementById("kpiHorizon"),
+        kpiRate: document.getElementById("kpiRate"),
+        ruleList: document.getElementById("ruleList"),
+        adviceList: document.getElementById("adviceList"),
+        btnSave: document.getElementById("btnSave"),
+        btnExport: document.getElementById("btnExport"),
+        btnCopy: document.getElementById("btnCopy"),
+        btnReset: document.getElementById("btnReset"),
+        btnQuickFill: document.getElementById("btnQuickFill"),
+      };
+
+      function nowIsoMinute() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function num(v) {
+        if (v === "" || v === null || v === undefined) return null;
+        const n = Number(v);
+        if (!Number.isFinite(n)) return null;
+        return n;
+      }
+
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function readInput() {
+        return {
+          companyName: el.companyName.value.trim(),
+          sector: el.sector.value,
+          baseYear: num(el.baseYear.value),
+          targetYear: num(el.targetYear.value),
+          targetType: el.targetType.value,
+          reductionPercent: num(el.reductionPercent.value),
+          scope1: num(el.scope1.value),
+          scope2: num(el.scope2.value),
+          scope3: num(el.scope3.value),
+          unit: el.unit.value,
+          notes: el.notes.value.trim(),
+        };
+      }
+
+      function isFilledRequired(input) {
+        return (
+          input.companyName &&
+          input.sector &&
+          Number.isFinite(input.baseYear) &&
+          Number.isFinite(input.targetYear) &&
+          input.targetType &&
+          Number.isFinite(input.reductionPercent) &&
+          Number.isFinite(input.scope1) &&
+          Number.isFinite(input.scope2)
+        );
+      }
+
+      function addFinding(findings, severity, title, desc, tag) {
+        findings.push({
+          severity,
+          title,
+          desc,
+          tag: tag || severity,
+        });
+      }
+
+      function analyze(input) {
+        const findings = [];
+        const advice = [];
+        const currentYear = new Date().getFullYear();
+
+        if (!input.companyName) addFinding(findings, "bad", "缺少企业名称", "填写企业名称后再进行判定。", "必填");
+        if (!input.sector) addFinding(findings, "bad", "缺少行业选择", "选择行业可帮助你记录假设与口径。", "必填");
+        if (!Number.isFinite(input.baseYear)) addFinding(findings, "bad", "缺少基准年", "基准年用于计算目标周期与年均减排。", "必填");
+        if (!Number.isFinite(input.targetYear)) addFinding(findings, "bad", "缺少目标年", "目标年用于判定目标窗口是否合理。", "必填");
+        if (!input.targetType) addFinding(findings, "bad", "缺少目标类型", "建议优先采用绝对量减排目标。", "必填");
+        if (!Number.isFinite(input.reductionPercent)) addFinding(findings, "bad", "缺少减排幅度", "输入累计减排百分比（%）。", "必填");
+        if (!Number.isFinite(input.scope1)) addFinding(findings, "bad", "缺少范围 1", "至少提供范围 1/2 基准年排放。", "必填");
+        if (!Number.isFinite(input.scope2)) addFinding(findings, "bad", "缺少范围 2", "至少提供范围 1/2 基准年排放。", "必填");
+
+        const total12 = (input.scope1 || 0) + (input.scope2 || 0);
+        const totalAll = total12 + (input.scope3 || 0);
+
+        let horizon = null;
+        if (Number.isFinite(input.baseYear) && Number.isFinite(input.targetYear)) {
+          horizon = input.targetYear - input.baseYear;
+          if (horizon <= 0) addFinding(findings, "bad", "目标年早于/等于基准年", "目标年必须晚于基准年。", "年份");
+          if (input.baseYear > currentYear) addFinding(findings, "bad", "基准年晚于当前年份", "基准年通常应为已完成盘查的历史年份。", "年份");
+          const windowFromNow = input.targetYear - currentYear;
+          if (windowFromNow < 5) addFinding(findings, "warn", "目标年距离当前过近", "近期目标一般建议至少留出 5 年用于执行与跟踪。", "窗口");
+          if (windowFromNow > 15) addFinding(findings, "warn", "目标年距离当前过远", "近期目标常见窗口为 5–15 年；过远会降低可操作性。", "窗口");
+        }
+
+        if (Number.isFinite(input.reductionPercent)) {
+          if (input.reductionPercent <= 0) addFinding(findings, "bad", "减排幅度为 0 或负数", "减排幅度应为正数。", "目标");
+          if (input.reductionPercent > 100) addFinding(findings, "bad", "减排幅度超过 100%", "请检查输入口径。", "目标");
+        }
+
+        let annualRate = null;
+        if (Number.isFinite(input.reductionPercent) && Number.isFinite(horizon) && horizon > 0) {
+          annualRate = input.reductionPercent / horizon;
+          const rate2 = Math.round(annualRate * 10) / 10;
+          if (annualRate < 4.2) addFinding(findings, "warn", "年均减排力度偏低", `当前约为 ${rate2}%/年。可考虑提高总减排幅度或缩短目标周期。`, "力度");
+          else addFinding(findings, "info", "年均减排力度达到常见阈值", `当前约为 ${rate2}%/年（简化口径）。`, "力度");
+        }
+
+        if (Number.isFinite(total12) && total12 <= 0) addFinding(findings, "bad", "范围 1/2 总量为 0", "请检查范围 1/2 输入是否正确。", "排放");
+        if (Number.isFinite(input.scope3) && input.scope3 < 0) addFinding(findings, "bad", "范围 3 为负数", "排放不应为负。", "排放");
+
+        if (Number.isFinite(input.scope3) && totalAll > 0) {
+          const scope3Share = input.scope3 / totalAll;
+          const sharePct = Math.round(scope3Share * 100);
+          if (scope3Share >= 0.4) {
+            addFinding(findings, "warn", "范围 3 占比较高", `范围 3 约占 ${sharePct}%。通常需要考虑范围 3 目标与分类口径。`, "范围3");
+            advice.push({
+              title: "补充范围 3 口径",
+              desc: "按范围 3 分类补充数据质量、排放因子与边界说明，并评估是否需要设置范围 3 目标。",
+              tag: "范围3",
+            });
+          } else {
+            addFinding(findings, "info", "范围 3 占比较低/未知", `范围 3 约占 ${sharePct}%。请确认是否已覆盖主要类别。`, "范围3");
+          }
+        } else {
+          advice.push({
+            title: "评估是否需要填入范围 3",
+            desc: "若供应链/产品使用阶段占比显著，建议补充范围 3 以避免低估全价值链影响。",
+            tag: "范围3",
+          });
+        }
+
+        if (input.targetType === "intensity") {
+          addFinding(findings, "warn", "强度目标需要更清晰口径", "建议说明分母指标（产量/收入/用户数等）、边界与历史数据可得性。", "口径");
+          advice.push({
+            title: "明确强度目标分母",
+            desc: "记录强度分母指标定义、计量方法、数据来源与预测假设，确保可追溯与可审计。",
+            tag: "口径",
+          });
+        } else if (input.targetType === "absolute") {
+          addFinding(findings, "info", "采用绝对量目标", "绝对量目标通常更便于对标与沟通。", "口径");
+        }
+
+        if (isFilledRequired(input)) {
+          advice.push({
+            title: "准备证据链",
+            desc: "补充基准年盘查报告、组织边界、方法学选择、核算标准与治理流程，形成可复核的证据链。",
+            tag: "材料",
+          });
+          advice.push({
+            title: "将目标拆解到行动",
+            desc: "把总目标拆解到年度里程碑与减排杠杆（能效、燃料替代、绿电、工艺改造、供应链协作）。",
+            tag: "落地",
+          });
+        }
+
+        const errors = findings.filter((f) => f.severity === "bad").length;
+        const warns = findings.filter((f) => f.severity === "warn").length;
+        const infos = findings.filter((f) => f.severity === "info").length;
+
+        let status = "idle";
+        let statusText = "等待输入";
+        let statusSub = "填写必填字段后将自动生成结论";
+
+        if (isFilledRequired(input)) {
+          if (errors > 0) {
+            status = "bad";
+            statusText = "不通过";
+            statusSub = "存在关键缺口，需要先修正基础信息与逻辑一致性。";
+          } else if (warns > 0) {
+            status = "warn";
+            statusText = "需完善";
+            statusSub = "基础可用，但仍有关键提示项，建议调整后再对外沟通。";
+          } else {
+            status = "ok";
+            statusText = "通过（自测）";
+            statusSub = "未发现明显缺口；仍建议对照正式方法学做更严格核查。";
+          }
+        } else if (findings.length > 0) {
+          status = "bad";
+          statusText = "待补齐信息";
+          statusSub = "必填项未完成，当前无法给出有效结论。";
+        }
+
+        const score = clamp(100 - errors * 22 - warns * 9 + infos * 1, 0, 100);
+        const horizonText = Number.isFinite(horizon) ? `${horizon} 年` : "—";
+        const annualText = Number.isFinite(annualRate) ? `${Math.round(annualRate * 10) / 10}%/年` : "—";
+
+        return {
+          status,
+          statusText,
+          statusSub,
+          score,
+          horizonText,
+          annualText,
+          findings,
+          advice,
+          kpis: {
+            currentYear,
+            total12,
+            totalAll,
+          },
+        };
+      }
+
+      function renderPill(severity) {
+        if (severity === "bad") return { cls: "pill bad", text: "关键" };
+        if (severity === "warn") return { cls: "pill warn", text: "提示" };
+        return { cls: "pill info", text: "信息" };
+      }
+
+      function renderList(container, items, type) {
+        container.innerHTML = "";
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "item";
+          empty.innerHTML = `<div class="itemDesc">暂无${type}</div>`;
+          container.appendChild(empty);
+          return;
+        }
+
+        for (const it of items) {
+          const pill = renderPill(it.severity || "info");
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="itemHead">
+              <div class="itemTitle">${escapeHtml(it.title)}</div>
+              <span class="${pill.cls}">${pill.text}</span>
+            </div>
+            <div class="itemDesc">${escapeHtml(it.desc)}</div>
+          `;
+          container.appendChild(div);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function render() {
+        const input = readInput();
+        const result = analyze(input);
+
+        el.liveTimestamp.textContent = `${nowIsoMinute()} · ${VERSION}`;
+        el.statusLamp.className = `lamp ${result.status === "ok" ? "ok" : result.status === "warn" ? "warn" : result.status === "bad" ? "bad" : ""}`;
+        el.statusTitle.textContent = result.statusText;
+        el.statusSub.textContent = result.statusSub;
+        el.scoreChip.innerHTML = `<span class="dot"></span><span>健康度：${result.score}</span>`;
+        el.kpiHorizon.textContent = result.horizonText;
+        el.kpiRate.textContent = result.annualText;
+
+        renderList(el.ruleList, result.findings, "规则命中");
+        renderList(
+          el.adviceList,
+          result.advice.map((a) => ({ ...a, severity: "info" })),
+          "建议"
+        );
+
+        return { input, result };
+      }
+
+      function save() {
+        const snapshot = render();
+        const payload = {
+          meta: { version: VERSION, savedAt: new Date().toISOString() },
+          input: snapshot.input,
+          result: snapshot.result,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        flash(el.btnSave, "已保存");
+      }
+
+      function load() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          const payload = JSON.parse(raw);
+          const input = payload.input || {};
+          el.companyName.value = input.companyName || "";
+          el.sector.value = input.sector || "";
+          el.baseYear.value = input.baseYear ?? "";
+          el.targetYear.value = input.targetYear ?? "";
+          el.targetType.value = input.targetType || "";
+          el.reductionPercent.value = input.reductionPercent ?? "";
+          el.scope1.value = input.scope1 ?? "";
+          el.scope2.value = input.scope2 ?? "";
+          el.scope3.value = input.scope3 ?? "";
+          el.unit.value = input.unit || "tCO2e";
+          el.notes.value = input.notes || "";
+        } catch {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      function downloadJson() {
+        const snapshot = render();
+        const payload = {
+          meta: { version: VERSION, generatedAt: new Date().toISOString(), tool: "sbti-quick-check" },
+          input: snapshot.input,
+          result: snapshot.result,
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const safeName = (snapshot.input.companyName || "sbti-assessment").replace(/[^\p{L}\p{N}\-_.]+/gu, "_");
+        a.href = url;
+        a.download = `${safeName}_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function copySummary() {
+        const snapshot = render();
+        const i = snapshot.input;
+        const r = snapshot.result;
+        const lines = [
+          `SBTi 快速自测摘要（${VERSION}）`,
+          `企业：${i.companyName || "—"} · 行业：${i.sector || "—"}`,
+          `基准年：${i.baseYear ?? "—"} · 目标年：${i.targetYear ?? "—"} · 目标类型：${i.targetType || "—"}`,
+          `累计减排：${i.reductionPercent ?? "—"}% · 年均：${r.annualText}`,
+          `结论：${r.statusText} · 健康度：${r.score}`,
+          "",
+          "关键命中：",
+          ...r.findings
+            .filter((x) => x.severity !== "info")
+            .slice(0, 6)
+            .map((x) => `- [${x.tag}] ${x.title}`),
+        ];
+        const text = lines.join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          flash(el.btnCopy, "已复制");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          flash(el.btnCopy, "已复制");
+        }
+      }
+
+      function resetAll() {
+        for (const k of ["companyName", "sector", "baseYear", "targetYear", "targetType", "reductionPercent", "scope1", "scope2", "scope3", "notes"]) {
+          if (el[k]) el[k].value = "";
+        }
+        el.unit.value = "tCO2e";
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      }
+
+      function quickFill() {
+        const currentYear = new Date().getFullYear();
+        el.companyName.value = "示例：辰光材料股份";
+        el.sector.value = "manufacturing";
+        el.baseYear.value = String(currentYear - 3);
+        el.targetYear.value = String(currentYear + 7);
+        el.targetType.value = "absolute";
+        el.reductionPercent.value = "45";
+        el.scope1.value = "12000";
+        el.scope2.value = "7800";
+        el.scope3.value = "32000";
+        el.unit.value = "tCO2e";
+        el.notes.value = "示例数据：用于演示规则命中与导出。";
+        render();
+      }
+
+      function flash(btn, text) {
+        const old = btn.textContent;
+        btn.textContent = text;
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.disabled = false;
+        }, 700);
+      }
+
+      function bind() {
+        const inputs = [
+          el.companyName,
+          el.sector,
+          el.baseYear,
+          el.targetYear,
+          el.targetType,
+          el.reductionPercent,
+          el.scope1,
+          el.scope2,
+          el.scope3,
+          el.unit,
+          el.notes,
+        ];
+        for (const i of inputs) {
+          i.addEventListener("input", render);
+          i.addEventListener("change", render);
+        }
+
+        el.btnSave.addEventListener("click", save);
+        el.btnExport.addEventListener("click", downloadJson);
+        el.btnCopy.addEventListener("click", copySummary);
+        el.btnReset.addEventListener("click", resetAll);
+        el.btnQuickFill.addEventListener("click", quickFill);
+      }
+
+      load();
+      bind();
+      render();
+    </script>
+  </body>
+</html>
+
